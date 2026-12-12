@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>xa · attack traffic</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#0e1116;--panel:#151a22;--panel2:#1b2230;--line:#262f3f;--txt:#d7dde8;--dim:#7d8aa0;--acc:#5aa9ff;--bad:#ff5d6c;--ok:#4cd694;--warn:#f4b942;--c2s:#2a6fdb;--s2c:#9a5cf0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:13px/1.45 ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+.mono,pre,textarea,td.m{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+header{display:flex;align-items:center;gap:16px;padding:10px 18px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:5}
+header h1{font-size:14px;margin:0;font-weight:650;letter-spacing:.02em}header h1 b{color:var(--acc)}
+.sp{flex:1}button,select,input,textarea{background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:6px;padding:5px 9px;font:inherit}
+button{cursor:pointer}button:hover{border-color:var(--acc)}button.on{background:#17406f;border-color:var(--acc)}button.bad{border-color:var(--bad);color:var(--bad)}
+input:focus,textarea:focus,select:focus{outline:1px solid var(--acc)}
+.cards{display:flex;gap:12px;padding:14px 18px 6px}.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-width:130px}
+.card .n{font-size:22px;font-weight:650}.card .l{color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:.06em}.card.leak .n{color:var(--bad)}
+#tl{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 10px;min-width:260px}
+nav{display:flex;gap:4px;padding:8px 18px 0;border-bottom:1px solid var(--line)}nav button{border:0;border-radius:6px 6px 0 0;background:none;color:var(--dim);padding:7px 14px}
+nav button.on{color:var(--txt);background:var(--panel);border-bottom:2px solid var(--acc)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;padding:12px 18px;align-items:center}.bar input[type=search]{width:260px}
+.tw{margin:0 18px 30px;border:1px solid var(--line);border-radius:10px;overflow:auto;max-height:calc(100vh - 290px);background:var(--panel)}
+table{border-collapse:collapse;width:100%}th{position:sticky;top:0;background:var(--panel2);text-align:left;padding:7px 10px;color:var(--dim);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.05em;cursor:pointer;white-space:nowrap;user-select:none}
+th.s::after{content:attr(data-d);color:var(--acc);margin-left:5px}td{padding:6px 10px;border-top:1px solid var(--line);white-space:nowrap;max-width:420px;overflow:hidden;text-overflow:ellipsis}
+tr.r{cursor:pointer}tr.r:hover{background:#1a2230}tr.r.sel{background:#183253}.tag{display:inline-block;border-radius:4px;padding:0 6px;font-size:11px;border:1px solid var(--line);color:var(--dim)}
+.tag.leak{color:#fff;background:var(--bad);border-color:var(--bad);font-weight:650}.tag.checker{color:var(--ok);border-color:#265b44}.tag.own{color:var(--warn)}.tag.http{color:var(--acc)}
+.dim{color:var(--dim)}.more{padding:10px;text-align:center}
+#drawer{position:fixed;top:0;right:0;bottom:0;width:min(860px,92vw);background:var(--panel);border-left:1px solid var(--line);box-shadow:-20px 0 50px #0008;transform:translateX(100%);transition:.18s;z-index:9;display:flex;flex-direction:column}
+#drawer.open{transform:none}#dh{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center}#dh h2{margin:0;font-size:14px;flex:1}
+#dtabs{display:flex;gap:4px;padding:8px 16px 0;border-bottom:1px solid var(--line)}#dtabs button{border:0;background:none;color:var(--dim);border-radius:6px 6px 0 0;padding:6px 12px}#dtabs button.on{color:var(--txt);background:var(--panel2)}
+#db{padding:14px 16px;overflow:auto;flex:1}
+.msg{border-left:3px solid;margin:0 0 10px;border-radius:0 6px 6px 0;background:var(--bg);padding:8px 10px;white-space:pre-wrap;word-break:break-all;font-size:12px}
+.msg.c{border-color:var(--c2s)}.msg.s{border-color:var(--s2c)}.msg .h{color:var(--dim);font-size:11px;margin-bottom:4px;font-family:system-ui}
+mark{background:#7a1f2a;color:#fff;border-radius:3px;padding:0 2px}
+textarea{width:100%;min-height:200px;resize:vertical;font-size:12px}pre{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px;overflow:auto;font-size:12px;margin:8px 0;white-space:pre-wrap;word-break:break-all}
+.row{display:flex;gap:8px;align-items:center;margin:8px 0;flex-wrap:wrap}.empty{color:var(--dim);padding:30px;text-align:center}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#183253;border:1px solid var(--acc);padding:8px 14px;border-radius:8px;display:none;z-index:20}
+dialog{background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:10px;width:480px}dialog::backdrop{background:#000a}dialog label{display:block;margin:10px 0 3px;color:var(--dim)}dialog input{width:100%}
+</style></head><body>
+<header><h1><b>xa</b> · attack traffic</h1><span class="dim" id="upd"></span><span class="sp"></span>
+<button id="auto" class="on" title="refresh every 5s">auto-refresh</button><button id="settings">settings</button><span class="dim" id="who"></span><button id="logout">sign out</button></header>
+<div class="cards"><div class="card"><div class="n" id="c_streams">–</div><div class="l">streams</div></div>
+<div class="card leak"><div class="n" id="c_leaks">–</div><div class="l">flag leaks (not checker)</div></div>
+<div class="card"><div class="n" id="c_src">–</div><div class="l">source IPs</div></div><div id="tl"><svg id="tlsvg" width="100%" height="56"></svg></div></div>
+<nav id="tabs"></nav>
+<div id="view"></div>
+<div id="drawer"><div id="dh"><h2 id="dt"></h2><button id="dx">close ✕</button></div><div id="dtabs"></div><div id="db"></div></div>
+<dialog id="dlg"><h3 style="margin-top:0">Settings</h3>
+<label>Checker IPs / CIDRs (comma separated) — hidden as legitimate traffic</label><input id="s_checker">
+<label>Own team IPs / CIDRs</label><input id="s_own"><label>Flag regex</label><input id="s_rx" class="mono">
+<label>Chain gap (seconds between connections of one attacker session)</label><input id="s_gap" type="number">
+<div class="row"><button id="s_save" class="on">save</button><button id="s_cancel">cancel</button></div></dialog>
+<div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ts=t=>t?new Date(t*1000).toLocaleTimeString([], {hour12:false})+'.'+String(Math.floor(t*1000)%1000).padStart(3,'0'):'';
+const dt=t=>t?new Date(t*1000).toLocaleString([], {hour12:false}):'';
+const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',2200)};
+const api=async(u,opt={})=>{opt.headers={'Content-Type':'application/json','X-XA':'1',...(opt.headers||{})};const r=await fetch(u,opt);if(r.status===401){location.reload();throw new Error('login required')}const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.status);return j};
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const unb64=b=>{let s='';b.forEach(x=>s+=String.fromCharCode(x));return btoa(s)};
+let S={me:{user:'',role:'member',links:[]},tab:'streams',filters:{hide_checker:'1'},sort:'start',dir:'desc',rows:[],total:0,sel:null,auto:true,flagRx:/[A-Z0-9]{31}=/g,stats:null};
+const TABS=[['streams','Streams'],['chains','Chains'],['sigs','Signatures'],['sources','Sources'],['logs','Logs'],['tracker','Tracker'],['team','Team']];
+$('#tabs').innerHTML=TABS.map(([k,l])=>`<button data-t="${k}">${l}</button>`).join('');
+$('#tabs').onclick=e=>{const t=e.target.dataset.t;if(t){S.tab=t;render()}};
+function hl(text){ // escape first, then highlight flags
+  let out='',last=0,m;const rx=new RegExp(S.flagRx.source,'g');
+  while((m=rx.exec(text))){out+=esc(text.slice(last,m.index))+'<mark>'+esc(m[0])+'</mark>';last=m.index+m[0].length}
+  return out+esc(text.slice(last))}
+function hex(bytes){let o='';for(let i=0;i<bytes.length;i+=16){const ch=bytes.slice(i,i+16);o+=i.toString(16).padStart(6,'0')+'  '+[...ch].map(b=>b.toString(16).padStart(2,'0')).join(' ').padEnd(48)+' '+[...ch].map(b=>b>=32&&b<127?String.fromCharCode(b):'.').join('')+'\n'}return o}
+
+async function loadStats(){
+  const s=await api('/api/stats');S.stats=s;
+  $('#c_streams').textContent=s.totals.streams??0;$('#c_leaks').textContent=s.totals.leaks??0;$('#c_src').textContent=s.totals.sources??0;
+  try{S.flagRx=new RegExp(s.settings.flag_regex,'g')}catch(e){}
+  const pm=s.per_minute,svg=$('#tlsvg');const W=svg.clientWidth||600,H=56;
+  if(!pm.length){svg.innerHTML='';return}
+  const mx=Math.max(...pm.map(p=>p.n),1),bw=Math.max(2,W/pm.length-1);
+  svg.innerHTML=pm.map((p,i)=>{const h=Math.max(1,p.n/mx*(H-8)),lh=p.leaks?Math.max(3,p.leaks/mx*(H-8)):0;
+    return `<g><title>${esc(dt(p.t))}: ${p.n} streams, ${p.leaks||0} leaks</title><rect x="${i*(bw+1)}" y="${H-h}" width="${bw}" height="${h}" fill="#2a4a78"/>`+(lh?`<rect x="${i*(bw+1)}" y="${H-lh}" width="${bw}" height="${lh}" fill="#ff5d6c"/>`:'')+'</g>'}).join('');
+  $('#upd').textContent='updated '+new Date().toLocaleTimeString([], {hour12:false})}
+
+function qs(o){return Object.entries(o).filter(([k,v])=>v!==''&&v!=null).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&')}
+async function render(){
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===S.tab));
+  const v=$('#view');
+  if(S.tab==='streams'){await streamsView(v)}
+  else if(S.tab==='chains'){const rows=await api('/api/chains?'+qs({leak:S.chainLeak?'1':''}));
+    v.innerHTML=`<div class="bar"><button id="cl" class="${S.chainLeak?'on':''}">only chains with leaked flags</button><span class="dim">A chain = connections from one source to one port within the chain gap: the replayable session (register → login → exploit).</span></div>`+
+    table(['chain','source','port','streams','flags','start','duration'],rows.map(r=>[`<span class="mono">#${r.chain_id}</span>`,esc(r.src_ip),r.dst_port,r.n,r.flags?`<span class="tag leak">${r.flags}</span>`:'0',esc(dt(r.start)),((r.end-r.start)||0).toFixed(1)+'s']),'chain',rows.map(r=>r.chain_id));
+    $('#cl').onclick=()=>{S.chainLeak=!S.chainLeak;render()};bindRows(v,'chain',id=>openChain(id))}
+  else if(S.tab==='sigs'){const rows=await api('/api/sigs');
+    v.innerHTML=`<div class="bar"><span class="dim">Request signatures (numbers/hex/uuids normalised). Checker traffic hidden. Click to list the streams.</span></div>`+
+    table(['signature','port','count','sources','leaks','first','last'],rows.map(r=>[`<span class="mono">${esc(r.sig)}</span>`,r.dst_port,r.n,r.sources,r.leaks?`<span class="tag leak">${r.leaks}</span>`:'0',esc(dt(r.first)),esc(dt(r.last))]),'sig',rows.map(r=>r.sig+'\u0000'+r.dst_port));
+    bindRows(v,'sig',k=>{const[sig,port]=k.split('\u0000');S.filters={hide_checker:'1',sig,dst_port:port};S.tab='streams';render()})}
+  else if(S.tab==='sources'){const s=S.stats;
+    v.innerHTML=`<div class="bar"><span class="dim">Who is hitting you. Red = flags left your service in responses to this source.</span></div>`+
+    table(['source','tag','streams','flag leaks'],s.top_sources.map(r=>[`<span class="mono">${esc(r.src_ip)}</span>`,`<span class="tag ${esc(r.src_tag)}">${esc(r.src_tag)}</span>`,r.n,r.leaks?`<span class="tag leak">${r.leaks}</span>`:'0']),'ip',s.top_sources.map(r=>r.src_ip));
+    bindRows(v,'ip',ip=>{S.filters={hide_checker:'1',src_ip:ip};S.tab='streams';render()})}
+  else if(S.tab==='tracker'){await trackerView(v)}
+  else if(S.tab==='team'){await teamView(v)}
+  else if(S.tab==='logs'){const f=S.logq||'';const r=await api('/api/logs?'+qs({q:f}));
+    v.innerHTML=`<div class="bar"><input type="search" id="lq" placeholder="search log lines" value="${esc(f)}"><span class="dim">${r.total} lines · ingest with: xa logs access.log --service notes</span></div>`+
+    table(['time','service','source','method','path','status'],r.rows.map(l=>[esc(dt(l.ts)),esc(l.service),esc(l.src_ip),esc(l.method),esc(l.path),l.status]),'l',r.rows.map(l=>l.id));
+    $('#lq').onchange=e=>{S.logq=e.target.value;render()}}
+}
+function table(heads,rows,key,ids,extra){return `<div class="tw"><table><thead><tr>${heads.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>`+
+  (rows.length?rows.map((r,i)=>`<tr class="r" data-${key||'x'}="${esc(ids?ids[i]:i)}">${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${heads.length}" class="empty">nothing here yet</td></tr>`)+`</tbody></table></div>`}
+function bindRows(v,key,fn){v.querySelectorAll('tr.r').forEach(tr=>tr.onclick=()=>fn(tr.dataset[key]))}
+
+const COLS=[['start','time'],['src_ip','source'],['dst_port','port'],['kind','kind'],['summary','request / first bytes'],['status','status'],['bytes_c','sent'],['bytes_s','received'],['flag_count','flags'],['n_exch','req'],['chain_id','chain']];
+async function streamsView(v){
+  const f=S.filters;
+  if(!$('#fq')){v.innerHTML=`<div class="bar"><input type="search" id="fq" placeholder="search path, source, flag…" value="${esc(f.q||'')}">
+  <input id="fbody" placeholder="payload contains…" style="width:170px" title="exact bytes anywhere in the conversation" value="${esc(f.body||'')}"><input id="fip" placeholder="source ip" style="width:120px" value="${esc(f.src_ip||'')}"><input id="fport" placeholder="port" style="width:80px" value="${esc(f.dst_port||'')}">
+  <select id="fkind"><option value="">all kinds</option><option>http</option><option>raw</option></select>
+  <button id="fleak" class="${f.leak?'on':''} ">only leaked flags</button><button id="fhide" class="${f.hide_checker?'on':''}">hide checker</button>
+  <button id="fclr">clear</button><span class="dim" id="cnt"></span></div><div class="tw" id="tw"></div>`;
+  const apply=()=>{S.filters={q:$('#fq').value,body:$('#fbody').value,src_ip:$('#fip').value,dst_port:$('#fport').value,kind:$('#fkind').value,leak:$('#fleak').classList.contains('on')?'1':'',hide_checker:$('#fhide').classList.contains('on')?'1':'',sig:S.filters.sig,chain_id:S.filters.chain_id};loadRows()};
+  ['fq','fbody','fip','fport'].forEach(i=>$('#'+i).onchange=apply);$('#fkind').onchange=apply;
+  ['fleak','fhide'].forEach(i=>$('#'+i).onclick=e=>{e.target.classList.toggle('on');apply()});
+  $('#fclr').onclick=()=>{S.filters={hide_checker:'1'};$('#fq').remove();render()};$('#fkind').value=f.kind||''}
+  await loadRows()}
+async function loadRows(more){
+  const off=more?S.rows.length:0;
+  const r=await api('/api/streams?'+qs({...S.filters,sort:S.sort,dir:S.dir,limit:200,offset:off}));
+  S.rows=more?S.rows.concat(r.rows):r.rows;S.total=r.total;
+  const h=COLS.map(([k,l])=>`<th data-k="${k}" class="${S.sort===k?'s':''}" data-d="${S.dir==='desc'?'▼':'▲'}">${l}</th>`).join('');
+  const sf=S.filters.sig?`<div class="bar" style="padding:6px 10px"><span class="tag http">signature: ${esc(S.filters.sig)}</span></div>`:'';
+  $('#tw').innerHTML=sf+`<table><thead><tr>${h}</tr></thead><tbody>`+(S.rows.length?S.rows.map(s=>`<tr class="r${S.sel===s.id?' sel':''}" data-id="${s.id}">
+    <td class="m">${esc(ts(s.start))}</td><td class="m">${esc(s.src_ip)} <span class="tag ${esc(s.src_tag)}">${esc(s.src_tag)}</span></td><td>${s.dst_port}</td><td><span class="tag ${s.kind==='http'?'http':''}">${s.kind}</span></td>
+    <td class="m" title="${esc(s.summary)}">${esc(s.summary)}</td><td>${s.status??''}</td><td>${s.bytes_c}</td><td>${s.bytes_s}</td>
+    <td>${s.flag_count&&s.src_tag!=='checker'?`<span class="tag leak">${s.flag_count} leaked</span>`:(s.flag_count?'<span class="dim">checker</span>':'')}</td><td>${s.n_exch||''}</td><td class="m dim">#${s.chain_id}</td></tr>`).join(''):`<tr><td colspan="11" class="empty">no streams match</td></tr>`)+`</tbody></table>`+
+    (S.rows.length<S.total?`<div class="more"><button id="more">load more (${S.rows.length}/${S.total})</button></div>`:'');
+  $('#cnt').textContent=`${S.total} streams`;
+  document.querySelectorAll('#tw th').forEach(th=>th.onclick=()=>{const k=th.dataset.k;S.dir=S.sort===k&&S.dir==='desc'?'asc':'desc';S.sort=k;loadRows()});
+  document.querySelectorAll('#tw tr.r').forEach(tr=>tr.onclick=()=>openStream(+tr.dataset.id));
+  const m=$('#more');if(m)m.onclick=()=>loadRows(true)}
+
+// ---------------- tracker & team
+async function trackerView(v){
+  const items=await api('/api/tracker'),by=Object.fromEntries(items.map(i=>[i.id,i]));
+  const opts=(arr,cur)=>arr.map(x=>`<option ${x===cur?'selected':''}>${x}</option>`).join('');
+  v.innerHTML=`<div class="bar"><input id="tsvc" placeholder="service" style="width:120px"><select id="tkind">${opts(['vuln','patch','exploit','note'],'vuln')}</select>
+  <input id="ttitle" placeholder="what? e.g. SQL injection in /login" style="width:340px"><input id="town" placeholder="owner" style="width:110px" value="${esc(S.me.user)}"><button id="tadd" class="on">add</button><span class="dim">shared by the whole team</span></div>
+  <div class="tw"><table><thead><tr><th>service</th><th>kind</th><th>title</th><th>status</th><th>owner</th><th>notes</th><th>last change</th><th></th></tr></thead><tbody>`+
+  (items.length?items.map(i=>`<tr data-id="${i.id}"><td>${esc(i.service)}</td><td><span class="tag">${esc(i.kind)}</span></td><td style="white-space:normal;max-width:360px">${esc(i.title)}</td>
+  <td><select class="tst">${opts(['todo','in-progress','done','blocked'],i.status)}</select></td><td>${esc(i.owner)}</td><td><input class="tnotes" value="${esc(i.notes)}" style="width:240px"></td>
+  <td class="dim">${esc(i.updated_by)} · ${esc(dt(i.updated))}</td><td><button class="tdel bad" title="delete">✕</button></td></tr>`).join(''):'<tr><td colspan="8" class="empty">nothing tracked yet: add the vulnerabilities you find and who is patching them</td></tr>')+'</tbody></table></div>';
+  const save=async(o)=>{try{await api('/api/tracker',{method:'POST',body:JSON.stringify(o)});render()}catch(e){toast(e.message)}};
+  $('#tadd').onclick=()=>save({service:$('#tsvc').value,kind:$('#tkind').value,title:$('#ttitle').value,owner:$('#town').value,status:'todo'});
+  v.querySelectorAll('tr[data-id]').forEach(tr=>{const it=by[tr.dataset.id];
+    tr.querySelector('.tst').onchange=e=>save({...it,status:e.target.value});
+    tr.querySelector('.tnotes').onchange=e=>save({...it,notes:e.target.value});
+    tr.querySelector('.tdel').onclick=async()=>{if(confirm('delete this item?')){await api('/api/tracker/delete',{method:'POST',body:JSON.stringify({id:it.id})});render()}}})}
+async function teamView(v){
+  const me=S.me,safe=u=>/^https?:\/\//i.test(u);
+  let h=`<div class="bar"><b>${esc(me.user)}</b> <span class="tag">${esc(me.role)}</span></div><div style="padding:0 18px 20px;max-width:900px">`;
+  h+=`<h3>Links</h3>`+(me.links.length?me.links.map(l=>safe(l.url)?`<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--acc);margin-right:18px">${esc(l.name)}</a>`:`<span class="dim">${esc(l.name)} (blocked url)</span>`).join(''):'<span class="dim">none configured (xa serve --link farm=http://host:5050)</span>');
+  if(me.auth)h+=`<h3>Change my password</h3><div class="row"><input id="pw_old" type="password" placeholder="current"><input id="pw_new" type="password" placeholder="new (min 8)"><button id="pw_go">change</button></div>`;
+  if(me.role==='admin'&&me.auth){const us=await api('/api/users'),au=await api('/api/audit');
+    h+=`<h3>Users</h3><div class="tw" style="margin:0;max-height:240px"><table><tbody>${us.map(u=>`<tr><td>${esc(u.name)}</td><td><span class="tag">${esc(u.role)}</span></td><td><button class="upw" data-n="${esc(u.name)}">reset password</button> <button class="udel bad" data-n="${esc(u.name)}">remove</button></td></tr>`).join('')}</tbody></table></div>
+    <div class="row"><input id="u_name" placeholder="new user name"><input id="u_pw" type="password" placeholder="password (min 8)"><select id="u_role"><option>member</option><option>admin</option></select><button id="u_add" class="on">add user</button></div>
+    <h3>Audit log</h3><div class="tw" style="margin:0;max-height:300px"><table><tbody>${au.map(a=>`<tr><td class="m dim">${esc(dt(a.ts))}</td><td>${esc(a.user)}</td><td><span class="tag ${a.action.includes('fail')||a.action.includes('blocked')?'leak':''}">${esc(a.action)}</span></td><td class="m">${esc(a.detail)}</td></tr>`).join('')}</tbody></table></div>`}
+  v.innerHTML=h+'</div>';
+  const post=async(u,b)=>{try{await api(u,{method:'POST',body:JSON.stringify(b)});toast('done');render()}catch(e){toast(e.message)}};
+  if($('#pw_go'))$('#pw_go').onclick=()=>post('/api/password',{old:$('#pw_old').value,new:$('#pw_new').value});
+  if($('#u_add'))$('#u_add').onclick=()=>post('/api/users',{name:$('#u_name').value,password:$('#u_pw').value,role:$('#u_role').value});
+  v.querySelectorAll('.udel').forEach(b=>b.onclick=()=>confirm('remove '+b.dataset.n+'?')&&post('/api/users/delete',{name:b.dataset.n}));
+  v.querySelectorAll('.upw').forEach(b=>b.onclick=()=>{const p=prompt('new password for '+b.dataset.n+' (min 8)');if(p)post('/api/users/password',{name:b.dataset.n,password:p})})}
+
+// ---------------- drawer
+let D={tab:'conv',doc:null,chain:null,view:'text'};
+const escBytes=b=>[...b].map(x=>x===10?'\\n':x===13?'\\r':x===9?'\\t':x===92?'\\\\':(x>=32&&x<127)?String.fromCharCode(x):'\\x'+x.toString(16).padStart(2,'0')).join('');
+$('#dx').onclick=()=>{$('#drawer').classList.remove('open');S.sel=null};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#dx').click()});
+async function openStream(id){S.sel=id;D={tab:'conv',doc:await api('/api/stream/'+id),chain:null};document.querySelectorAll('#tw tr.r').forEach(t=>t.classList.toggle('sel',+t.dataset.id===id));drawer()}
+async function openChain(id){const docs=await api('/api/chain/'+id);D={tab:'chain',doc:docs[0],chain:{id,docs}};drawer()}
+function drawer(){
+  const d=D.doc,s=d.stream;$('#drawer').classList.add('open');
+  $('#dt').innerHTML=D.chain&&D.tab==='chain'?`chain #${D.chain.id} · ${D.chain.docs.length} connections from ${esc(s.src_ip)}`:`stream #${s.id} · ${esc(s.src_ip)}:${s.src_port} → :${s.dst_port} <span class="tag ${esc(s.src_tag)}">${esc(s.src_tag)}</span> ${s.flag_count&&s.src_tag!=='checker'?'<span class="tag leak">flag leaked</span>':''}`;
+  const tabs=[['conv','Conversation'],['ex','HTTP exchanges'],['replay','Replay / edit'],['gen','Generate script'],['logs','Logs ('+d.logs.length+')']];
+  if(D.chain)tabs.unshift(['chain','Chain']);
+  $('#dtabs').innerHTML=tabs.map(([k,l])=>`<button data-k="${k}" class="${D.tab===k?'on':''}">${l}</button>`).join('');
+  $('#dtabs').onclick=e=>{if(e.target.dataset.k){D.tab=e.target.dataset.k;drawer()}};
+  const b=$('#db');
+  if(D.tab==='chain'){b.innerHTML=`<div class="row"><button id="gc" class="on">generate exploit for the whole chain</button><span class="dim">replays every HTTP exchange in order with one session</span></div>`+
+    D.chain.docs.map(x=>`<div class="msg c" style="cursor:pointer" data-sid="${x.stream.id}"><div class="h">${esc(ts(x.stream.start))} · stream #${x.stream.id} · ${x.stream.kind} · ${x.stream.flag_count?'<b style=color:#ff5d6c>flag leaked</b>':''}</div>${esc(x.stream.summary)}</div>`).join('');
+    $('#gc').onclick=()=>{D.tab='gen';D.genChain=true;drawer()};b.querySelectorAll('[data-sid]').forEach(el=>el.onclick=()=>openStream(+el.dataset.sid))}
+  else if(D.tab==='conv'){b.innerHTML=`<div class="row">${[['text','text'],['esc','escaped bytes'],['hex','hex']].map(([k,l])=>`<button data-v="${k}" class="${D.view===k?'on':''}">${l}</button>`).join('')}<span class="dim">${d.messages.length} messages${s.truncated?' · truncated at 2 MiB':''}${s.kind==='raw'?' · plain TCP':''}</span></div>`+
+    d.messages.map(m=>{const bytes=b64(m.b64);const body=D.view==='hex'?esc(hex(bytes)):D.view==='esc'?hl(escBytes(bytes)):hl(m.text);return `<div class="msg ${m.dir?'s':'c'}"><div class="h">${m.dir?'server → client':'client → server'} · ${esc(ts(m.ts))} · ${bytes.length} bytes</div>${body}</div>`}).join('');
+    b.querySelectorAll('[data-v]').forEach(x=>x.onclick=()=>{D.view=x.dataset.v;drawer()})}
+  else if(D.tab==='ex'){b.innerHTML=d.exchanges.length?d.exchanges.map((e,i)=>`<div class="h dim">#${i+1} · ${esc(e.method)} ${esc(e.target)} → ${e.status||'?'}</div><div class="msg c">${hl(e.req_text)}</div><div class="msg s">${hl(e.resp_text.slice(0,20000))}</div>`).join(''):'<div class="empty">not an HTTP stream</div>'}
+  else if(D.tab==='replay'&&s.kind==='raw'){
+    b.innerHTML=`<div class="row"><input id="rh" placeholder="target host (e.g. 10.60.5.1)" style="width:200px"><input id="rp" value="${s.dst_port}" style="width:80px"><label><input type="checkbox" id="rtls"> TLS</label><button id="rs" class="on">run session</button></div>
+    <div class="dim" style="margin-bottom:6px">Plain TCP session. <code>&gt;</code> sends bytes, <code>&lt;</code> waits for text from the server (empty = wait until quiet). Escapes: \\n \\r \\t \\0 \\\\ \\xNN. Edit, then run. Only your laptop, only game services (rules §3.6, §8.5-8.7).</div>
+    <textarea id="rt" spellcheck="false" style="min-height:240px">${esc(d.session)}</textarea><div id="ro"></div>`;
+    $('#rs').onclick=async()=>{const o=$('#ro');o.innerHTML='<pre>running…</pre>';try{const r=await api('/api/replay',{method:'POST',body:JSON.stringify({mode:'session',host:$('#rh').value,port:+$('#rp').value,text:$('#rt').value,tls:$('#rtls').checked})});
+      o.innerHTML=`<div class="dim">${r.received} bytes received · ${r.elapsed}s · ${r.flags.length} flag(s)</div>`+(r.warnings.length?`<pre style="color:var(--warn)">${esc(r.warnings.join('\n'))}</pre>`:'')+
+        r.transcript.map(t=>`<div class="msg ${t.dir?'s':'c'}"><div class="h">${t.dir?'received':'sent'}</div>${hl(t.text.replace(/\\n/g,'\\n\n'))}</div>`).join('')}catch(e){o.innerHTML=`<pre style="color:var(--bad)">${esc(e.message)}</pre>`}}}
+  else if(D.tab==='replay'){
+    const first=d.exchanges[0];const init=first?first.req_text:(d.messages.find(m=>m.dir===0)||{text:''}).text;
+    b.innerHTML=`<div class="row"><input id="rh" placeholder="target host (e.g. 10.60.5.1)" style="width:200px"><input id="rp" value="${s.dst_port}" style="width:80px"><label><input type="checkbox" id="rcl" ${first?'checked':''}> fix Content-Length</label><label><input type="checkbox" id="rtls"> TLS</label>
+    <button id="rs" class="on">send</button></div><div class="dim" style="margin-bottom:6px">Edit the bytes below, then send over a fresh connection. Only attack from your laptop, only teams' game services (rules §3.6, §8.5–8.7).</div>
+    <textarea id="rt" spellcheck="false">${esc(init)}</textarea><div id="ro"></div>`;
+    $('#rs').onclick=async()=>{const o=$('#ro');o.innerHTML='<pre>sending…</pre>';try{const r=await api('/api/replay',{method:'POST',body:JSON.stringify({host:$('#rh').value,port:+$('#rp').value,text:$('#rt').value,fix_cl:$('#rcl').checked,tls:$('#rtls').checked})});
+      o.innerHTML=`<div class="dim">${r.sent} bytes sent · ${r.elapsed}s · ${r.flags.length} flag(s)</div><pre>${hl(r.text)}</pre>`}catch(e){o.innerHTML=`<pre style="color:var(--bad)">${esc(e.message)}</pre>`}}}
+  else if(D.tab==='gen'){
+    const fmts=D.chain||s.kind==='http'?['requests','raw','curl']:['raw'];D.fmt=D.fmt||fmts[0];
+    b.innerHTML=`<div class="row">${fmts.map(f=>`<button data-f="${f}" class="${D.fmt===f?'on':''}">${f==='requests'?'python requests':f==='raw'?'raw socket':'curl'}</button>`).join('')}<button id="cp">copy</button><span class="dim">${D.genChain||D.chain?'whole chain':'this stream'} · prints flags: drop it into an ExploitFarm exploit folder</span></div><pre id="gp">loading…</pre>`;
+    b.querySelectorAll('[data-f]').forEach(x=>x.onclick=()=>{D.fmt=x.dataset.f;drawer()});
+    const q=(D.genChain||D.chain)&&D.fmt==='requests'&&D.chain?`chain=${D.chain.id}`:`stream=${s.id}`;
+    fetch(`/api/gen?${q}&fmt=${D.fmt}`).then(r=>r.text()).then(t=>{$('#gp').textContent=t;$('#cp').onclick=()=>navigator.clipboard.writeText(t).then(()=>toast('copied'))})}
+  else if(D.tab==='logs'){b.innerHTML=d.logs.length?table(['time','service','method','path','status'],d.logs.map(l=>[esc(dt(l.ts)),esc(l.service),esc(l.method),esc(l.path),l.status])):'<div class="empty">no log lines from this source within ±5s (xa logs access.log --service name)</div>'}
+}
+// ---------------- settings & refresh
+$('#logout').onclick=async()=>{try{await api('/api/logout',{method:'POST',body:'{}'})}catch(e){}location.reload()};
+$('#settings').onclick=()=>{const s=S.stats.settings;$('#s_checker').value=s.checker.join(', ');$('#s_own').value=s.own.join(', ');$('#s_rx').value=s.flag_regex;$('#s_gap').value=s.chain_gap;$('#dlg').showModal()};
+$('#s_cancel').onclick=()=>$('#dlg').close();
+$('#s_save').onclick=async()=>{const l=x=>x.split(',').map(s=>s.trim()).filter(Boolean);
+  try{new RegExp($('#s_rx').value);await api('/api/settings',{method:'POST',body:JSON.stringify({checker:l($('#s_checker').value),own:l($('#s_own').value),flag_regex:$('#s_rx').value,chain_gap:+$('#s_gap').value})});$('#dlg').close();toast('saved (new captures use the regex/gap; tags updated now)');tick(true)}catch(e){toast(e.message)}};
+$('#auto').onclick=e=>{S.auto=!S.auto;e.target.classList.toggle('on',S.auto)};
+async function tick(force){try{await loadStats();if(force||(S.auto&&!$('#drawer').classList.contains('open')&&document.activeElement.tagName!=='INPUT'))await render()}catch(e){$('#upd').textContent='error: '+e.message}}
+(async()=>{S.me=await api('/api/me');$('#who').textContent=S.me.auth?S.me.user+' · '+S.me.role:'';
+  if(S.me.role!=='admin')$('#settings').style.display='none';if(!S.me.auth)$('#logout').style.display='none';
+  tick(true);setInterval(()=>S.auto&&tick(false),5000)})();
+</script></body></html>

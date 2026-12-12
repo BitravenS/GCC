@@ -1,0 +1,16 @@
+# local state, credentials and captures
+xa.db*
+xa-users.json
+xa-sessions.json
+forcad-watch-state.json
+*.pcap
+.vbox/
+# organiser material (rules/API): keep local
+specs/
+# tooling noise
+.DS_Store
+__pycache__/
+*.pyc
+node_modules/
+.upstream-exploitfarm.git/
+exploitfarm/transcript.txt
