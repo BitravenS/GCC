@@ -157,6 +157,11 @@ Everything resumes where it stopped; nothing needs re-entering.
 
 Run the commands from the same directory each time (or pass `--db`, `--users-file`, `--sessions-file`, `--state`).
 
+### 2.3 Game-day scripts
+
+- **Before the start:** `./precomp_cleanup.sh` (dry run), then `./precomp_cleanup.sh --yes`. It erases rehearsal data (farm database, web-app captures and sessions, old client config), stops the mock board, and warns about running AI tools and uncommitted code. It keeps web-app logins unless you add `--wipe-users`.
+- **When the servers are up:** `cp live.env.example live.env`, fill in the board URL, team token and passwords, then `./live_setup.sh` (`--npc` during the NPC phase, `--dry-run` to preview). It starts the farm, imports teams and services, installs the submitter, starts the web app (never replaying at the board) and the board watcher, and prints the remaining steps for teammates and the vulnbox.
+
 ## 3. Reference
 
 ```

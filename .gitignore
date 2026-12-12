@@ -14,3 +14,11 @@ __pycache__/
 node_modules/
 .upstream-exploitfarm.git/
 exploitfarm/transcript.txt
+live.env
+.xa-webapp.pid
+.forcad-watch.pid
+webapp.log
+watch.log
+caps/
+.venv/
+.local/
